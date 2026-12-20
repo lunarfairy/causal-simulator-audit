@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+figures/
+tables/
+osf/
+smoke/
+full_results/
+*.pkl

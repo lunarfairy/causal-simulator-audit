@@ -1,0 +1,9 @@
+calibration,family,loco_mae
+pub|referent,untuned,0.1922844533773105
+refit|referent,untuned,0.10949602062950277
+pub|referent,kappa,0.062420314193082034
+refit|referent,kappa,0.05041760024036812
+pub|referent,bk_at_kappa1,0.06487421203135486
+refit|referent,bk_at_kappa1,0.059532142526785396
+pub|referent,kappa_lambda,0.09306640579988794
+refit|referent,kappa_lambda,0.06593189740154025

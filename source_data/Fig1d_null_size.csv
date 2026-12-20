@@ -1,0 +1,9 @@
+placebo,procedure,rate,reps
+lag,wald,0.455,200
+lag,joint_crt,0.04,200
+lag,seq_fisher,0.015,200
+lag,martingale,0.07,200
+lead,wald,0.33,200
+lead,joint_crt,0.055,200
+lead,seq_fisher,0.0,200
+lead,martingale,0.02,200
