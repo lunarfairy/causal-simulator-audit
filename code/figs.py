@@ -23,7 +23,8 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial', '
                      'axes.spines.right': False, 'axes.linewidth': 0.6, 'xtick.major.width': 0.6,
                      'ytick.major.width': 0.6, 'xtick.major.size': 2.5, 'ytick.major.size': 2.5,
                      'lines.linewidth': 1.1, 'savefig.dpi': 300, 'pdf.fonttype': 42, 'axes.titlelocation': 'left',
-                     'legend.frameon': False})
+                     'legend.frameon': False, 'figure.facecolor': 'white', 'axes.facecolor': 'white',
+                     'savefig.facecolor': 'white'})
 CD, CC = '#D55E00', '#0072B2'          # last-round defector / cooperator
 CPUB, CREF = '#4D4D4D', '#009E73'      # published / refit calibration
 CH = 'black'                           # human data
@@ -54,7 +55,7 @@ def pick(r, name):
 # ================================================================ Figure 1: design and identification
 def fig1():
     fig = plt.figure(figsize=(W2, 4.6))
-    gs = fig.add_gridspec(2, 2, hspace=0.62, wspace=0.34, left=0.08, right=0.985, top=0.93, bottom=0.10)
+    gs = fig.add_gridspec(2, 2, hspace=0.62, wspace=0.42, left=0.08, right=0.985, top=0.93, bottom=0.10)
     # (a) uptake by referent and decider action
     ax = fig.add_subplot(gs[0, 0])
     A = pd.read_csv(f'{RD}/acceptance_random_rec.csv')
@@ -68,9 +69,9 @@ def fig1():
             rows.append(dict(recommendation='add' if rec == 1 else 'delete', referent_last=('C' if ref else 'D'),
                              decider_last=('C' if dec else 'D'), acceptance=p, n=int(n), se=se))
     ax.set_xticks(range(4)); ax.set_xticklabels(['add tie\nto C', 'add tie\nto D', 'cut tie\nto D', 'cut tie\nto C'])
-    ax.set_ylabel('Acceptance probability'); ax.set_ylim(0, 1.05)
+    ax.set_ylabel('Acceptance probability'); ax.set_ylim(0, 1.22); ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.legend(handles=[Patch(color=CD, alpha=0.85, label='decider last defected'), Patch(color=CC, alpha=0.85, label='decider last cooperated')],
-              loc='upper right', bbox_to_anchor=(1.0, 1.02), handlelength=1)
+              loc='upper right', bbox_to_anchor=(1.0, 1.01), handlelength=1, fontsize=S3)
     ax.set_title('Uptake depends on both endpoints (random rec.)')
     letter(ax, 'a'); src('Fig1a_acceptance', pd.DataFrame(rows))
     # (b) balance of recommendation residuals
@@ -90,7 +91,7 @@ def fig1():
     ax.set_yticks(range(4)); ax.set_yticklabels([i[0] for i in items])
     ax.set_xlabel(r'$-\log_{10}P$, joint balance test'); ax.set_xlim(0, 5.3); ax.set_ylim(3.5, -0.8)
     ax.set_title('Balance holds only for design-based propensities')
-    letter(ax, 'b', dx=-0.42); src('Fig1b_balance', pd.DataFrame([dict(test=i[0].replace('\n', ' '), p=i[1]) for i in items]))
+    letter(ax, 'b', dx=-0.34); src('Fig1b_balance', pd.DataFrame([dict(test=i[0].replace('\n', ' '), p=i[1]) for i in items]))
     # (c) reduced-form ITT coefficients vs randomization distribution (primary design)
     ax = fig.add_subplot(gs[1, 0])
     C = EMP['crt']['rand_enc']['itt']; names = C['names'][:8]
@@ -122,7 +123,7 @@ def fig1():
     ax.set_yticks(yy); ax.set_yticklabels([p[1] for p in procs]); ax.invert_yaxis()
     ax.set_xlabel('Rejection rate at nominal 5% (simulated nulls)'); ax.set_xlim(0, 0.55)
     ax.legend(loc='lower right'); ax.set_title('Only randomization tests hold their size')
-    letter(ax, 'd', dx=-0.42)
+    letter(ax, 'd', dx=-0.34)
     src('Fig1d_null_size', pd.DataFrame([dict(placebo=k, procedure=p, rate=NS[k][p], reps=NS[k]['reps']) for k in ('lag', 'lead') for p, _ in procs]))
     fig.savefig(f'{OD}/Fig1.pdf'); fig.savefig(f'{OD}/Fig1.png'); plt.close(fig)
 
@@ -151,7 +152,7 @@ def fig2():
         ax.set_yticklabels([d[2] for d in designs] if col_i == 0 else [])
         ax.invert_yaxis(); ax.set_xlabel('Change in next-round cooperation (pp)'); ax.set_title(title)
         if col_i == 1:
-            ax.plot([], [], 'o', color=CD, label='last defected'); ax.plot([], [], 'o', color=CC, label='last cooperated')
+            ax.plot([], [], 'o', color=CD, ms=3.8, label='last defected'); ax.plot([], [], 'o', color=CC, ms=3.8, label='last cooperated')
             ax.legend(loc='lower right')
         letter(ax, 'a' if col_i == 0 else 'b', dx=-0.9 if col_i == 0 else -0.1, dy=1.1)
     src('Fig2ab_effects', pd.DataFrame(rows))
@@ -178,9 +179,9 @@ def fig2():
             ax.errorbar(p, j + off, xerr=[[p - lo], [hi - p]], fmt='o', color=col, ms=3.6, lw=0.9)
             rows.append(dict(group=nmx, effect=eff, point_pp=p, lo=lo, hi=hi))
     ax.axvline(0, color='black', lw=0.5); ax.set_yticks([0, 1]); ax.set_yticklabels(['repeat\ndefectors', 'fresh\ndefectors'])
-    ax.invert_yaxis(); ax.set_xlabel('Change in cooperation (pp)'); ax.set_ylim(1.5, -0.5)
-    ax.plot([], [], 'o', color=CD, label='composition'); ax.plot([], [], 'o', color=GREY, label='degree')
-    ax.legend(loc='center right', fontsize=S3); ax.set_title('Exploratory: history')
+    ax.invert_yaxis(); ax.set_xlabel('Change in cooperation (pp)'); ax.set_ylim(1.5, -0.85)
+    ax.plot([], [], 'o', color=CD, ms=3.6, label='composition'); ax.plot([], [], 'o', color=GREY, ms=3.6, label='degree')
+    ax.legend(loc='upper right', bbox_to_anchor=(1.03, 1.02), fontsize=5.5, handletextpad=0.3, labelspacing=0.25); ax.set_title('Exploratory: history')
     letter(ax, 'd', dx=-0.5, dy=1.1); src('Fig2d_history', pd.DataFrame(rows))
     # (e) endpoint split
     ax = fig.add_subplot(gs[1, 2]); rows = []
@@ -237,10 +238,10 @@ def fig3():
             J = pd.DataFrame(RES['joint'][f'{w}|aligned'][m])
             ax.plot(J.kappa, J.p, ls, color=c, marker='o', ms=2.2, label=f'{"published" if w == "pub" else "refit"}, {"2" if m == "two" else "4"} moments')
             rows += [dict(calibration=w, moments=m, kappa=a, p=b) for a, b in zip(J.kappa, J.p)]
-    ax.axhline(0.05, color='black', lw=0.6, ls=':'); ax.set_yscale('log'); ax.set_ylim(0.0015, 6)
+    ax.axhline(0.05, color='black', lw=0.6, ls=':'); ax.set_yscale('log'); ax.set_ylim(0.0015, 6.5)
     ax.set_yticks([0.002, 0.01, 0.05, 0.2, 1]); ax.set_yticklabels(['0.002', '0.01', '0.05', '0.2', '1']); ax.minorticks_off()
     ax.set_xlabel(r'$\kappa$ ($\lambda$ = 1)'); ax.set_ylabel('Joint test P'); ax.set_title('Joint causal-moment tests')
-    ax.legend(loc='upper center', fontsize=S3, handlelength=1.6, ncol=2, columnspacing=0.8)
+    ax.legend(loc='upper left', bbox_to_anchor=(0.01, 1.0), fontsize=5.3, handlelength=1.4, ncol=2, columnspacing=0.6, handletextpad=0.35)
     letter(ax, 'd'); src('Fig3d_joint_tests', pd.DataFrame(rows))
     # (e) two-parameter grid (published calibration)
     ax = fig.add_subplot(gsb[1, 1]); G = pd.DataFrame(RES['grid2d']['pub']['cells'])
@@ -269,19 +270,28 @@ def fig3():
     for key, nm in entries:
         for w, c, off in (('pub', CPUB, -0.17), ('refit', CREF, 0.17)):
             if key in ('two', 'four'):
-                J = pd.DataFrame(RES['joint'][f'{w}|aligned'][key]); acc = J[J.p >= 0.05].kappa.values
+                J = pd.DataFrame(RES['joint'][f'{w}|aligned'][key]); acc = np.sort(J[J.p >= 0.05].kappa.values)
                 if len(acc):
-                    ax.plot([acc.min(), acc.max()], [y + off] * 2, color=c, lw=2.2, solid_capstyle='butt')
+                    # split into contiguous grid segments (step 0.1) so non-contiguous points are not bridged
+                    breaks = np.where(np.diff(acc) > 0.15)[0] + 1
+                    segs = np.split(acc, breaks)
+                    for seg in segs:
+                        if len(seg) >= 2:
+                            ax.plot([seg[0], seg[-1]], [y + off] * 2, color=c, lw=2.2, solid_capstyle='butt')
+                        else:
+                            ax.plot(seg[0], y + off, 'o', color=c, ms=2.8, mfc='white', mew=1.1)
                     best = J.loc[J.p.idxmax(), 'kappa']; ax.plot(best, y + off, 'o', color=c, ms=3.6)
-                    rows.append(dict(moment=key, calibration=w, lo=acc.min(), hi=acc.max(), point=best))
+                    rows.append(dict(moment=key, calibration=w, lo=acc.min(), hi=acc.max(), point=best,
+                                     admissible_grid=';'.join(f'{v:.1f}' for v in acc)))
                 else:
-                    ax.text(0.75, y + off, 'no admissible κ', color=c, fontsize=S3, va='center', ha='center')
-                    rows.append(dict(moment=key, calibration=w, lo=np.nan, hi=np.nan, point=np.nan))
+                    ax.text(0.46, y + off, 'no admissible κ', color=c, fontsize=S3, va='center', ha='center',
+                            bbox=dict(facecolor='white', edgecolor='none', pad=0.4))
+                    rows.append(dict(moment=key, calibration=w, lo=np.nan, hi=np.nan, point=np.nan, admissible_grid=''))
             else:
                 v = INV[f'{w}|aligned'][key]
                 ax.plot([v['lo'], v['hi']], [y + off] * 2, color=c, lw=2.2, solid_capstyle='butt')
                 ax.plot(v['khat'], y + off, 'o', color=c, ms=3.6)
-                rows.append(dict(moment=key, calibration=w, lo=v['lo'], hi=v['hi'], point=v['khat']))
+                rows.append(dict(moment=key, calibration=w, lo=v['lo'], hi=v['hi'], point=v['khat'], admissible_grid=''))
         lab.append(nm); y += 1
     ax.axvline(1, color='black', lw=0.5, ls=':'); ax.set_yticks(range(len(lab))); ax.set_yticklabels(lab)
     ax.invert_yaxis(); ax.set_xlim(-0.03, 1.53); ax.set_xlabel(r'$\kappa$ (95% set, $\lambda$ = 1)')
@@ -312,7 +322,8 @@ def fig4():
         fz = RES['frozen_prediction'][w]['six']; ax.plot(fz['kappa'], fz['mae'], 'D', color=c, ms=4, mfc='white')
     ax.plot([], [], 'D', color=GREY, ms=4, mfc='white', label='κ frozen at causal\ncomposition estimate')
     ax.set_xlabel(r'$\kappa$'); ax.set_ylabel('Mean absolute error,\nfinal cooperation (6 conditions)')
-    ax.set_title('Aggregate fit (in-sample)'); ax.legend(loc='upper center', fontsize=S3)
+    ax.set_ylim(0.03, 0.36)
+    ax.set_title('Aggregate fit (in-sample)'); ax.legend(loc='upper left', bbox_to_anchor=(0.0, 1.01), fontsize=5.6, handlelength=1.4)
     letter(ax, 'a'); src('Fig4a_mae_profile', pd.DataFrame(rows))
     # (b) LOCO
     ax = fig.add_subplot(gs[0, 1]); rows = []
@@ -336,11 +347,11 @@ def fig4():
         ax.plot(k1, j - 0.22, 's', color=CPUB, ms=3.4, mfc='white'); ax.plot(fz, j + 0.22, 's', color=CPUB, ms=3.4)
         rows.append(dict(condition=l, human=h['mean'], boot_lo=h['boot_lo'], boot_hi=h['boot_hi'], n_groups=h['n_groups'],
                          sim_pub_kappa1=k1, sim_pub_frozen=fz))
-    ax.set_yticks(range(6)); ax.set_yticklabels([c[1] for c in COND]); ax.invert_yaxis()
-    ax.set_xlabel('Final-round cooperation'); ax.set_xlim(-0.02, 1.8); ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0]); ax.set_title('Group outcomes (published)')
-    ax.plot([], [], 'o', color=CH, label='human (bootstrap 95% CI)'); ax.plot([], [], 's', color=CPUB, mfc='white', label=r'simulator, $\kappa$ = 1')
-    ax.plot([], [], 's', color=CPUB, label=r'simulator, frozen $\kappa$')
-    ax.legend(loc='upper right', bbox_to_anchor=(1.04, 1.0), fontsize=S3, handlelength=1)
+    ax.set_yticks(range(6)); ax.set_yticklabels([c[1] for c in COND]); ax.set_ylim(5.55, -2.35)
+    ax.set_xlabel('Final-round cooperation'); ax.set_xlim(-0.02, 1.05); ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0]); ax.set_title('Group outcomes (published)')
+    ax.plot([], [], 'o', color=CH, ms=3.6, label='human (bootstrap 95% CI)'); ax.plot([], [], 's', color=CPUB, ms=3.4, mfc='white', label=r'simulator, $\kappa$ = 1')
+    ax.plot([], [], 's', color=CPUB, ms=3.4, label=r'simulator, frozen $\kappa$')
+    ax.legend(loc='upper left', bbox_to_anchor=(-0.02, 1.02), fontsize=5.5, handlelength=1.1, labelspacing=0.25)
     letter(ax, 'c', dx=-0.75); src('Fig4c_group_outcomes', pd.DataFrame(rows))
     # (d,e) encouragement minus exclusion: final cooperation and capital
     rows = []
@@ -391,7 +402,8 @@ def sfig1():
         ax.plot(g[col].mean().index, 100 * g[col].mean(), color=c, label=f'2SLS mean, {nm}')
         ax.plot(g[tcol].mean().index, 100 * g[tcol].mean(), '--', color=c, label=f'feasible AME, {nm}')
         rows += [dict(series=nm, kappa=k, tsls_mean=100 * a, feasible_ame=100 * b) for k, a, b in zip(g[col].mean().index, g[col].mean(), g[tcol].mean())]
-    axs[0].set_xlabel(r'$\kappa$'); axs[0].set_ylabel('Composition effect (pp)'); axs[0].legend(fontsize=S3, loc='upper left')
+    axs[0].set_xlabel(r'$\kappa$'); axs[0].set_ylabel('Composition effect (pp)'); axs[0].set_ylim(-0.3, 12.6)
+    axs[0].legend(fontsize=5.4, loc='upper left', labelspacing=0.22, handlelength=1.5)
     axs[0].set_title('Recovery (published, aligned)'); letter(axs[0], 'a')
     ax = axs[1]
     d = SM[(SM['align'] == 'aligned') & (SM.design == 'rand_enc')]
@@ -406,11 +418,11 @@ def sfig1():
             cov = g.groupby('kappa').apply(lambda x: np.mean((x[f'lo_{tgt}'] <= x[f'true_{tgt}']) & (x[f'true_{tgt}'] <= x[f'hi_{tgt}'])))
             ax.plot(cov.index + (0.015 if des == 'random' else -0.015), cov.values, mk, color=c, ms=3.4, mfc='white' if des == 'random' else c)
             rows2 += [dict(design=des, target=tgt, kappa=k, coverage_feasible=v, reps=int((g.kappa == k).sum())) for k, v in cov.items()]
-    ax.axhline(0.95, color='black', lw=0.6, ls=':'); ax.set_ylim(0.75, 1.0); ax.set_xlabel(r'$\kappa$')
+    ax.axhline(0.95, color='black', lw=0.6, ls=':'); ax.set_ylim(0.70, 1.005); ax.set_xlim(0.22, 1.08); ax.set_xlabel(r'$\kappa$')
     ax.set_ylabel('Coverage of feasible AME'); ax.set_title('95% bootstrap CI coverage')
-    for nm, c in (('composition D', CD), ('composition C', CC), ('gain C | D', GREY)): ax.plot([], [], 'o', color=c, label=nm)
-    ax.plot([], [], 'o', color='black', label='primary design'); ax.plot([], [], 's', color='black', mfc='white', label='random rec. only')
-    ax.legend(fontsize=S3, loc='lower right', ncol=2, columnspacing=0.6); letter(ax, 'c')
+    for nm, c in (('composition D', CD), ('composition C', CC), ('gain C | D', GREY)): ax.plot([], [], 'o', color=c, ms=3.4, label=nm)
+    ax.plot([], [], 'o', color='black', ms=3.4, label='primary design'); ax.plot([], [], 's', color='black', ms=3.4, mfc='white', label='random rec. only')
+    ax.legend(fontsize=5.3, loc='lower center', bbox_to_anchor=(0.52, 0.0), ncol=2, columnspacing=0.6, handletextpad=0.35, labelspacing=0.25); letter(ax, 'c')
     src('SuppFig1ab_recovery', pd.DataFrame(rows)); src('SuppFig1c_coverage', pd.DataFrame(rows2))
     fig.savefig(f'{OD}/SuppFig1.pdf'); fig.savefig(f'{OD}/SuppFig1.png'); plt.close(fig)
 
@@ -432,7 +444,8 @@ def sfig2():
         b = SF[(SF.subset == sub) & (SF.b >= 0)].kappa; out = int((b > 1.3).sum())
         ax.hist(b[b <= 1.3], bins=np.linspace(0.55, 1.3, 46), color=c, alpha=0.5,
                 label=f'{sub} (B = {len(b)}' + (f'; {out} > 1.3 not shown)' if out else ')'))
-    ax.set_xlabel(r'Bootstrap $\hat\kappa$'); ax.set_ylabel('Count'); ax.legend(fontsize=S3); ax.set_title('Observational MLE on human data')
+    ax.set_xlabel(r'Bootstrap $\hat\kappa$'); ax.set_ylabel('Count'); ax.set_ylim(0, 375)
+    ax.legend(loc='upper left', fontsize=5.6); ax.set_title('Observational MLE on human data')
     letter(ax, 'b')
     ax = axs[2]
     for sub, c in (('pooled', CH), ('primary', CD)):
@@ -457,15 +470,16 @@ def sfig3():
         d = panel[panel.cond == l]
         hum = d.groupby(['group', 't']).s.mean().groupby('t').mean()
         last = d[d.t == d.t.max()].groupby('group').y.mean().mean(); hum.loc[d.t.max() + 1] = last
-        ax.plot(hum.index, hum.values, 'o-', color=CH, ms=2.4, lw=0.9, label='human')
+        ax.plot(hum.index + 1, hum.values, 'o-', color=CH, ms=2.4, lw=0.9, label='human')
         for k, ls in ((1.0, '--'), (kz_grid, '-')):
             key = f'pub|referent|{s}|{k}|1.0|1.0'
             if key in T:
-                ax.plot(range(len(T[key])), T[key], ls, color=CPUB, lw=0.9, label=fr'simulator $\kappa$ = {k:g}')
-                rows += [dict(condition=l, source=f'sim_kappa_{k:g}', round=i, coop=v) for i, v in enumerate(T[key])]
-        rows += [dict(condition=l, source='human', round=int(i), coop=v) for i, v in hum.items()]
+                ax.plot(range(1, len(T[key]) + 1), T[key], ls, color=CPUB, lw=0.9, label=fr'simulator $\kappa$ = {k:g}')
+                rows += [dict(condition=l, source=f'sim_kappa_{k:g}', round=i + 1, coop=v) for i, v in enumerate(T[key])]
+        rows += [dict(condition=l, source='human', round=int(i) + 1, coop=v) for i, v in hum.items()]
         ax.set_title(l)
-    for ax in axs[1]: ax.set_xlabel('Round')
+    for ax in axs[1]:
+        ax.set_xlabel('Round'); ax.set_xticks([1, 3, 5, 7, 9, 11, 13, 15])
     for ax in axs[:, 0]: ax.set_ylabel('Cooperation')
     axs[0, 0].legend(fontsize=S3, loc='lower left')
     src('SuppFig3_trajectories', pd.DataFrame(rows))

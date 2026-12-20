@@ -159,7 +159,7 @@ for lab, nm in (('rand_enc', 'Primary'), ('random', 'Random rec.'), ('design3', 
                      f"score {pv(sq['p_joint'])}; Fisher {pv(sq['p_fisher'])}", ''])
 ltable('\\textbf{Randomization tests of reduced-form effects and timing placebos.} Columns give the observed coefficient (pp per recommendation), the SD of its randomization distribution, '
       'the joint-redraw CRT $P$ (2,000 redraws of all recommendations from their design propensities, the main test), its Holm adjustment over the eight coefficients, the sequential per-round score (martingale) $P$ and its Holm adjustment. '
-      'Lag placebos regress round-$t$ cooperation on round-$t$ recommendations (which can affect only round $t+1$); lead placebos use round-$(t+1)$ recommendations.',
+      'Lag placebos regress prior-round cooperation ($a_{t-1}$) on round-$t$ recommendations ($R_t$); lead placebos regress next-round cooperation ($a_{t+1}$) on round-$(t+1)$ recommendations ($R_{t+1}$).',
       'tab:crt', 'lllrrrrlr', 'Design & Outcome & Coefficient & Obs. & Null SD & Joint CRT $P$ & Holm & Sequential score $P$ & Holm', rows)
 
 # S8 null size
@@ -219,13 +219,17 @@ table('\\textbf{Random-intercept maximum-likelihood fits of the behavioural mode
 rows = []
 for w in ('pub|referent', 'refit|referent', 'refit|decider'):
     A = RES['aggregate'][w]; L = RES['loco'][w]; Fz = RES['frozen_prediction'][w.split('|')[0]]
+    is_dec = (w == 'refit|decider')
     rows.append([w.replace('|', ', '), f"{A['mae_k1']:.3f}", f"{A['best_kappa']:.2f} [{A['best_kappa_ci'][0]:.2f}, {A['best_kappa_ci'][1]:.2f}]", f"{A['best_mae']:.3f}",
-                 f"{A['best4_kappa']:.2f}", f"{A['best4_mae']:.3f}", f"{A['kappa1_bk_best']['bk_mult']:.1f} / {A['kappa1_bk_best']['mae']:.3f}",
-                 f"{L['kappa']['cv_mae']:.3f}", f"{L['bk_at_kappa1']['cv_mae']:.3f}", f"{L['kappa_lambda']['cv_mae']:.3f}",
-                 f"{Fz['six']['kappa']:.2f} / {Fz['six']['mae']:.3f}" if w != 'refit|decider' else '--'])
+                 f"{A['best4_kappa']:.2f}", f"{A['best4_mae']:.3f}",
+                 '--' if is_dec else f"{A['kappa1_bk_best']['bk_mult']:.1f} / {A['kappa1_bk_best']['mae']:.3f}",
+                 f"{L['kappa']['cv_mae']:.3f}",
+                 '--' if is_dec else f"{L['bk_at_kappa1']['cv_mae']:.3f}",
+                 '--' if is_dec else f"{L['kappa_lambda']['cv_mae']:.3f}",
+                 '--' if is_dec else f"{Fz['six']['kappa']:.2f} / {Fz['six']['mae']:.3f}"])
 table('\\textbf{Aggregate final-round cooperation: in-sample fit, leave-one-condition-out (LOCO) prediction and frozen causal $\\kappa$.} MAE over six conditions (static, random, clustering, encouragement, neutral, maximum connectivity) unless marked "4" (conditions not used for causal estimation). '
       'Simulated final cooperation is computed over the nodes that were human-controlled in the matched human game. The $\\kappa$ CI is a group-bootstrap interval for the MAE-minimizing $\\kappa$. '
-      '"Degree" tunes a common multiplier on $\\beta_k$ at $\\kappa = 1$. Frozen: $\\kappa$ fixed at the causal composition estimate.',
+      '"Degree" tunes a common multiplier on $\\beta_k$ at $\\kappa = 1$. Frozen: $\\kappa$ fixed at the causal composition estimate. For refit, decider, only $\\lambda = 1$ and unit degree multiplier were simulated.',
       'tab:aggregate', 'lllrlrlrrrl', 'Calibration, uptake & MAE $\\kappa$=1 & best $\\kappa$ [CI] & MAE & best $\\kappa$ (4) & MAE (4) & degree mult. / MAE & LOCO $\\kappa$ & LOCO degree & LOCO $\\kappa,\\lambda$ & frozen $\\kappa$ / MAE', rows)
 
 # S13 planners
@@ -244,7 +248,7 @@ for w in ('pub', 'refit'):
 maxse = g[g.planner.isin([p for p, _ in PL])].final_se.max()
 ltable('\\textbf{Simulated planner outcomes (2,000 games per cell; Monte Carlo SE in parentheses).} Final: final-round cooperation over all 16 nodes; mean: cooperation averaged over rounds; capital: mean final capital; '
       'welfare: total payoff $\\sum_t (b - c)\\sum_i a_{i,t} k_{i,t}$ summed over players; isolated: share of nodes with no ties in the final round; C--D ties: final number of mixed ties. '
-      f"Monte Carlo SEs of final cooperation are at most {maxse:.4f} across these rows (largest for maximum connectivity and the neutral planner).",
+      f"Monte Carlo SEs of final cooperation are at most {maxse:.4f} across all simulated $\\kappa$ values (largest for maximum connectivity and the neutral planner).",
       'tab:planners', 'lllrrrrrr', 'Calibration & $\\kappa$ & Planner & Final (SE) & Mean & Capital (SE) & Welfare & Isolated & C--D ties', rows)
 rows = []
 gp = g[(g.world == 'pub')]
