@@ -4,7 +4,7 @@ Usage
   python run_all.py --osf OSF_DIR --out RESULTS_DIR [--nproc N] [--quick | --from-stored]
 
   default        full pipeline: empirical analysis, structural MLE (64 nodes, 999 bootstraps), all simulation
-                 studies (about 2.5 core-days in total; the paper used a 192-core server), post-processing,
+                 studies (about 2.5 core-days in total), post-processing,
                  figures and tables.
   --quick        smoke test: every stage with tiny replication counts (minutes on a laptop); numbers are not
                  those of the paper.

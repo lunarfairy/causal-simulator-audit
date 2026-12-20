@@ -5,7 +5,7 @@ Analysis code, figure source data, and replication-level outputs for auditing th
 ## Repository layout
 
 - `code/` — analysis, randomization-test, simulation, structural maximum-likelihood, figure, and table scripts (Python 3).
-- `source_data/` — panel-level CSV source data (`Fig1a_acceptance.csv` through `SuppFig3_trajectories.csv`) and `estimates_table.csv`.
+- `source_data/` — 25 CSV source-data files: 24 panel-level CSVs (`Fig1a_acceptance.csv` through `SuppFig3_trajectories.csv`, including `SuppFig2b_mle_bootstrap.csv`) plus `estimates_table.csv`.
 - `results/` — derived empirical summaries (`empirical_results.json`, `results.json`, `acceptance_random_rec.csv`, `encouragement_cells.csv`), the derived transition-level analysis panel (`panel.csv`), structural MLE outputs (`struct_fits_human.csv`, `struct_checks.csv`), and replication-level simulation outputs (`sim_map.csv`, `sim_grid2d.csv`, `sim_coverage.csv`, `sim_nullsize.csv`, `sim_mle_recovery.csv`, `sim_policy.csv`, `sim_policy_traj.json`).
 
 ## Environment
@@ -89,7 +89,7 @@ Manuscript Fig. 1 is the conceptual overview / graphical summary figure and is n
 | Fig. 5d,e | `Fig4` / `fig4` | `sim_policy.csv` | `Fig4de_enc_minus_exclusion.csv` |
 | Fig. 5f | `Fig4` / `fig4` | `results.json` | `Fig4f_admissible_set.csv` |
 | Supp. Fig. 1 | `SuppFig1` / `sfig1` | `sim_map.csv`, `sim_coverage.csv` | `SuppFig1ab_recovery.csv`, `SuppFig1c_coverage.csv` |
-| Supp. Fig. 2 | `SuppFig2` / `sfig2` | `sim_mle_recovery.csv`, `struct_fits_human.csv`, `struct_checks.csv` | `SuppFig2a_mle_recovery.csv`, `SuppFig2c_quadrature.csv` |
+| Supp. Fig. 2 | `SuppFig2` / `sfig2` | `sim_mle_recovery.csv`, `struct_fits_human.csv`, `struct_checks.csv` | `SuppFig2a_mle_recovery.csv`, `SuppFig2b_mle_bootstrap.csv`, `SuppFig2c_quadrature.csv` |
 | Supp. Fig. 3 | `SuppFig3` / `sfig3` | `sim_policy_traj.json`, `panel.csv` | `SuppFig3_trajectories.csv` |
 
 ## Third-party data and attribution

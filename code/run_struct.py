@@ -1,4 +1,4 @@
-"""Random-intercept maximum-likelihood fit of the published behavioural model (Eq. 1) to the audited human
+"""Random-intercept maximum-likelihood fit of the behavioural model (Methods) to the audited human
 panel. Usage: python3 run_struct.py NPROC [quick|full] [NQ]   (NQ = Gauss-Hermite nodes; paper: 64)
 Outputs struct_fits_human.csv (point fits and 999 group-bootstrap refits for the pooled and primary samples at NQ
 nodes) and struct_checks.csv (fits at 24/48/64/96/128 nodes and three additional starting values)."""
