@@ -74,7 +74,8 @@ for a in sorted(EMP['audit'], key=lambda x: list(CN).index(x['cond'])):
                  f"{h['mean']:.3f} [{h['boot_lo']:.3f}, {h['boot_hi']:.3f}]"])
 table("\\textbf{Data audit by condition.} Identifiers are distinct participant identifiers in the node files; ``in panel'' counts participants contributing at least one transition. "
       'Dropout node-rounds are rounds in which a bot played on behalf of a participant who had left. Edge records are pair-round records whose stored pair action profile disagreed with the node-file actions. '
-      'Final cooperation is the mean over groups of the share of human-controlled nodes cooperating in round 15, with a group bootstrap 95\\% CI (4,000 resamples).', 'tab:audit',
+      'Final cooperation is the mean over groups of the share of human-controlled nodes cooperating in round 15, with a group bootstrap 95\\% CI (4,000 resamples). '
+      'Group counts reflect the audited public OSF dataset (13 neutral-planner and 12 maximum-connectivity groups).', 'tab:audit',
       'lrrrrrrrr', 'Condition & Groups & Identifiers & In panel & Dropouts & Dropout node-rounds & Transitions & Inconsistent edge records & Final cooperation', rows)
 
 # S2 assignment law
@@ -133,7 +134,7 @@ for lab, nm in (('rand_enc', 'Primary'), ('random', 'Random rec.'), ('design3', 
     rows.append(['', 'average composition, last D', ci(r, 'comp|D'), '', '', ''])
     rows.append(['', 'average composition, last C', ci(r, 'comp|C'), '', '', ''])
 table('\\textbf{Unrestricted model with separate gains and losses of C and D partners.} The model is just identified (eight endogenous variables, eight instruments), so no overidentification test is available. '
-      "Subset Anderson--Rubin (AR) intervals invert the AR statistic for one coefficient with the others concentrated out, over the grid $[-0.30, 0.30]$ (step 0.001). Only ``lose C, last C'' is weakly identified.",
+      "Subset Anderson--Rubin (AR) 95\\% sets invert the centered cluster-robust AR quadratic form minimized over the remaining seven endogenous coefficients against $\\chi^2_1$, over the grid $[-0.30, 0.30]$ (step 0.001). Only ``lose C, last C'' is weakly identified.",
       'tab:unrestricted', 'lllrrl', 'Design & Coefficient & 2SLS (pp) [bootstrap 95\\% CI] & $F$ & SW $F$ & Subset AR 95\\% set (pp)', rows, fullwidth=True)
 
 # S6 robustness and heterogeneity

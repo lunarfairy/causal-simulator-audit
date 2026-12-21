@@ -4,7 +4,7 @@ Writes empirical_results.json, panel.csv, obs_masks.pkl and several audit tables
 import sys, json, copy, time, pickle
 import numpy as np, pandas as pd
 from multiprocessing import Pool
-from scipy import stats
+from scipy import stats, optimize
 import kappa_pipeline as kp
 import crt
 
@@ -223,31 +223,75 @@ def summarize(df, est, B, instr='pooled', endog='restricted', seed=0, label=''):
 
 
 def subset_ar(df, target='GC|D', grid=np.linspace(-0.30, 0.30, 601), endog='full', instr='pooled'):
-    """Subset Anderson-Rubin confidence set for one coefficient of the just-identified unrestricted model:
-    for each b0 the remaining endogenous coefficients are re-estimated by 2SLS and the cluster-robust
-    Wald statistic of the instruments in the regression of the implied residual on Z is compared with
-    chi2(l - k + 1). Robust to weak identification of the target coefficient (Guggenberger et al. 2012)."""
+    """Centered cluster-robust subset Anderson-Rubin (CUE-AR) confidence set for one coefficient
+    of the just-identified unrestricted model: for each b0 the centered CR1 cluster-robust AR
+    quadratic form is minimized over the remaining k - 1 endogenous coefficients using BFGS with
+    exact analytic gradients (initialized from two-step GMM, 2SLS, homoskedastic LIML and
+    unrestricted 2SLS) and compared with chi2(l - k + 1). Robust to weak identification and
+    group clustering (Guggenberger et al. 2012, 2019; Andrews, Stock & Sun 2019)."""
     y, X, Z, W, fe, cl, Xn = kp.design_matrices(df, instr, endog)
     j = Xn.index(target); oth = [q for q in range(X.shape[1]) if q != j]
     Mt = kp._demean_fe(np.column_stack([y, X, Z, W]), fe)
     k, l = X.shape[1], Z.shape[1]
     core, _ = kp.residualize(Mt[:, :1 + k + l], Mt[:, 1 + k + l:])
     yt, Xt, Zt = core[:, 0], core[:, 1:1 + k], core[:, 1 + k:]
-    clc = pd.factorize(cl)[0]; G = clc.max() + 1
+    clc = pd.factorize(cl)[0]; G = clc.max() + 1; scale = G / (G - 1)
     ZZi = np.linalg.pinv(Zt.T @ Zt)
-    Xo = Xt[:, oth]; Xho = Zt @ (ZZi @ (Zt.T @ Xo))
+    b_full = np.asarray(kp.tsls(y, X, Z, W, fe, cl)['b'])
+    Zg_y = np.zeros((G, l)); Zg_X = np.zeros((G, l, k))
+    for g_id in range(G):
+        idx = (clc == g_id); Zg = Zt[idx]
+        Zg_y[g_id] = Zg.T @ yt[idx]; Zg_X[g_id] = Zg.T @ Xt[idx]
+    Zg_Xo = Zg_X[:, :, oth]; Z_Xo = Zg_Xo.sum(0)
+    Z_Xo_c = Zg_Xo - Z_Xo[None, :, :] / G
+    Y_all = np.column_stack([yt, Xt]); PZ_Y = Zt @ (ZZi @ (Zt.T @ Y_all))
+    A_all = Y_all.T @ PZ_Y; B_all = Y_all.T @ (Y_all - PZ_Y)
+    T_sel = np.zeros((1 + k, k)); T_sel[0, 0] = 1.0
+    for q_idx, q in enumerate(oth):
+        T_sel[1 + q, 1 + q_idx] = 1.0
+    Z_Xo_ZZi = Z_Xo.T @ ZZi; Z_Xo_ZZi_Xo = Z_Xo_ZZi @ Z_Xo
+    crit = stats.chi2.ppf(0.95, l - k + 1)
     acc = []
     for b0 in grid:
-        e = yt - Xt[:, j] * b0
-        g = np.linalg.pinv(Xho.T @ Xo) @ (Xho.T @ e); u = e - Xo @ g
-        pi = ZZi @ (Zt.T @ u); v = u - Zt @ pi
-        S = np.zeros((G, l)); np.add.at(S, clc, Zt * v[:, None])
-        V = ZZi @ (S.T @ S) @ ZZi * G / (G - 1)
-        stat = float(pi @ np.linalg.pinv(V) @ pi)
-        acc.append(stat <= stats.chi2.ppf(0.95, l - k + 1))
+        Sg_e = Zg_y - Zg_X[:, :, j] * b0; Z_e = Sg_e.sum(0)
+        g_tsls = np.linalg.pinv(Z_Xo_ZZi_Xo) @ (Z_Xo_ZZi @ Z_e)
+        Sg_u0 = Sg_e - np.einsum('glq,q->gl', Zg_Xo, g_tsls)
+        Sg_c0 = Sg_u0 - Sg_u0.mean(0, keepdims=True)
+        Omi0 = np.linalg.pinv((Sg_c0.T @ Sg_c0) * scale)
+        g_2step = np.linalg.pinv(Z_Xo.T @ Omi0 @ Z_Xo) @ (Z_Xo.T @ Omi0 @ Z_e)
+        T_sel[1 + j, 0] = -b0
+        L = np.linalg.cholesky(T_sel.T @ B_all @ T_sel); Li = np.linalg.inv(L)
+        _, evecs = np.linalg.eigh(Li @ (T_sel.T @ A_all @ T_sel) @ Li.T)
+        v0 = Li.T @ evecs[:, 0]
+        g_liml = -v0[1:] / v0[0] if abs(v0[0]) > 1e-12 else b_full[oth]
+
+        def cue_obj_grad(g):
+            Sg = Sg_e - np.einsum('glq,q->gl', Zg_Xo, g)
+            gsum = Sg.sum(0); Sg_c = Sg - gsum / G
+            Om = (Sg_c.T @ Sg_c) * scale
+            try:
+                r = np.linalg.solve(Om, gsum)
+            except np.linalg.LinAlgError:
+                r = np.linalg.pinv(Om) @ gsum
+            val = float(gsum @ r)
+            Sr = Sg_c @ r
+            dSr = np.einsum('glq,l->gq', Z_Xo_c, r)
+            return val, -2.0 * (Z_Xo.T @ r) + 2.0 * scale * (Sr @ dSr)
+
+        best_val = np.inf; best_g = g_2step
+        for g0 in (g_2step, g_tsls, g_liml, b_full[oth]):
+            v0_, _ = cue_obj_grad(g0)
+            if v0_ < best_val:
+                best_val = v0_; best_g = g0
+        res = optimize.minimize(cue_obj_grad, best_g, jac=True, method='BFGS',
+                                options={'gtol': 1e-8, 'maxiter': 100})
+        stat = float(min(best_val, res.fun))
+        acc.append(stat <= crit)
     acc = np.array(acc)
-    return dict(target=target, lo=float(grid[acc].min()) if acc.any() else np.nan,
-                hi=float(grid[acc].max()) if acc.any() else np.nan, connected=bool(acc.any() and np.all(acc[np.argmax(acc):len(acc) - np.argmax(acc[::-1])])),
+    return dict(target=target, method='centered_cue_ar',
+                lo=float(grid[acc].min()) if acc.any() else np.nan,
+                hi=float(grid[acc].max()) if acc.any() else np.nan,
+                connected=bool(acc.any() and np.all(acc[np.argmax(acc):len(acc) - np.argmax(acc[::-1])])),
                 grid_lo=float(grid[0]), grid_hi=float(grid[-1]))
 
 
@@ -390,17 +434,48 @@ OUT['attrition'] = dict(n=len(ar), leave_rate=float(1 - ar.stay.mean()), n_leave
                         p_randomization=float((1 + np.sum(draws >= Wd)) / (len(draws) + 1)), B=len(draws))
 
 
-# worst-case bounds: transitions lost to attrition imputed as 0 or 1 (by own last action)
+def compute_attrition_bounds(pa_):
+    """Worst-case Manski bounds over all 2^m individual binary imputations of missing next-round
+    outcomes (holding the design fixed, exploiting exact 2SLS linearity in y and verified by direct
+    endpoint refits), alongside the four uniform groupwise scenarios by own last-round action."""
+    m_ = pa_.attrit.values; idx_att = np.flatnonzero(m_)
+    bnd = []
+    for yD in (0, 1):
+        for yC in (0, 1):
+            x = pa_.copy()
+            x.loc[m_ & (x.s == 0), 'y'] = yD; x.loc[m_ & (x.s == 1), 'y'] = yC
+            b_ = np.asarray(kp.run_tsls(x)['b'])
+            bnd.append(dict(yD=yD, yC=yC, compD=float(b_[1]), compC=float(b_[3]), degD=float(b_[0]), degC=float(b_[2])))
+    x0 = pa_.copy(); x0.loc[m_, 'y'] = 0.0
+    b0 = np.asarray(kp.run_tsls(x0)['b'])
+    W_att = np.zeros((4, len(idx_att)))
+    for j, row_idx in enumerate(idx_att):
+        xj = x0.copy(); xj.loc[row_idx, 'y'] = 1.0
+        W_att[:, j] = np.asarray(kp.run_tsls(xj)['b']) - b0
+    per_obs = {}
+    targets = [('degD', W_att[0], lambda b: b[0], b0[0]),
+               ('compD', W_att[1], lambda b: b[1], b0[1]),
+               ('degC', W_att[2], lambda b: b[2], b0[2]),
+               ('compC', W_att[3], lambda b: b[3], b0[3]),
+               ('comp_diff', W_att[1] - W_att[3], lambda b: b[1] - b[3], b0[1] - b0[3])]
+    for nm, w, fn, base_val in targets:
+        v_min = (w < 0).astype(float); v_max = (w > 0).astype(float)
+        xmin = x0.copy(); xmin.loc[idx_att, 'y'] = v_min
+        xmax = x0.copy(); xmax.loc[idx_att, 'y'] = v_max
+        lo_exact = float(fn(np.asarray(kp.run_tsls(xmin)['b'])))
+        hi_exact = float(fn(np.asarray(kp.run_tsls(xmax)['b'])))
+        lo_lin = float(base_val + w @ v_min); hi_lin = float(base_val + w @ v_max)
+        per_obs[nm] = dict(lo=lo_exact, hi=hi_exact, n_pos=int((w > 0).sum()), n_neg=int((w < 0).sum()),
+                           lin_check_err=float(max(abs(lo_exact - lo_lin), abs(hi_exact - hi_lin))))
+    return dict(n_attrit=int(m_.sum()), n_attrit_D=int((m_ & (pa_.s == 0)).sum()),
+                n_attrit_C=int((m_ & (pa_.s == 1)).sum()), cap_bind_attrit=int(pa_.loc[m_, 'cap_bind'].sum()),
+                fits=bnd, per_obs_bounds=per_obs)
+
+
+# worst-case bounds: individual-level Manski extrema + four uniform groupwise scenarios
 pa_ = kp.build_panel(groups, include_attrit=True)
 pa_ = pa_[pa_.cond.isin(['Random rec.', 'Encourag. planner'])].reset_index(drop=True)
-bnd = []
-for yD in (0, 1):
-    for yC in (0, 1):
-        x = pa_.copy(); m_ = x.attrit.values
-        x.loc[m_ & (x.s == 0), 'y'] = yD; x.loc[m_ & (x.s == 1), 'y'] = yC
-        b_ = np.asarray(kp.run_tsls(x)['b'])
-        bnd.append(dict(yD=yD, yC=yC, compD=float(b_[1]), compC=float(b_[3]), degD=float(b_[0]), degC=float(b_[2])))
-OUT['attrition_bounds'] = dict(n_attrit=int(pa_.attrit.sum()), fits=bnd)
+OUT['attrition_bounds'] = compute_attrition_bounds(pa_)
 
 # ------------------------------------------------------------------ placebo cluster-robust Wald
 def reduced_form(df, yname, W_drop_yprev=False):
