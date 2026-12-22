@@ -75,7 +75,7 @@ for a in sorted(EMP['audit'], key=lambda x: list(CN).index(x['cond'])):
 table("\\textbf{Data audit by condition.} Identifiers are distinct participant identifiers in the node files; ``in panel'' counts participants contributing at least one transition. "
       'Dropout node-rounds are rounds in which a bot played on behalf of a participant who had left. Edge records are pair-round records whose stored pair action profile disagreed with the node-file actions. '
       'Final cooperation is the mean over groups of the share of human-controlled nodes cooperating in round 15, with a group bootstrap 95\\% CI (4,000 resamples). '
-      'Group counts reflect the audited public OSF dataset (13 neutral-planner and 12 maximum-connectivity groups).', 'tab:audit',
+      'Group counts reflect the public OSF dataset (13 neutral-planner and 12 maximum-connectivity groups).', 'tab:audit',
       'lrrrrrrrr', 'Condition & Groups & Identifiers & In panel & Dropouts & Dropout node-rounds & Transitions & Inconsistent edge records & Final cooperation', rows)
 
 # S2 assignment law
@@ -177,7 +177,7 @@ ltable('\\textbf{Randomization tests of reduced-form effects and timing placebos
 NS = RES['null_size']
 rows = [[k, NS[k]['reps'], f"{NS[k]['wald']:.3f}", f"{NS[k]['joint_crt']:.3f}", f"{NS[k]['joint_crt_any_coef_bonf']:.3f}",
          f"{NS[k]['seq_fisher']:.3f}", f"{NS[k]['martingale']:.3f}", f"{NS[k]['martingale_any_coef_bonf']:.3f}"] for k in ('lag', 'lead')]
-table('\\textbf{Size of placebo procedures under simulated nulls.} Rejection rates at nominal 5\\% in 200 simulated replications of the primary design (published calibration, aligned simulator, $\\kappa = 0.5$), in which placebo effects are zero by construction. '
+table('\\textbf{Size of placebo procedures under simulated nulls.} Rejection rates at nominal 5\\% in 200 simulated replications of the primary design (baseline calibration, labelled ``pub\'\' in Supplementary Tables~9, 11, 13 and 14 and ``published\'\' in Supplementary Figs.~1--3; aligned simulator; $\\kappa = 0.5$), in which placebo effects are zero by construction. '
       'Monte Carlo SE of a 5\\% rate is 0.015.', 'tab:nullsize', 'lrrrrrrr',
       'Placebo & Replications & Cluster Wald & Joint CRT & Joint CRT, any coef. (Bonferroni) & Sequential Fisher & Sequential score & Score, any coef. (Bonferroni)', rows)
 
@@ -193,7 +193,7 @@ rows = []
 for r in RES['coverage']:
     rows.append([r['design'].replace('rand_enc', 'primary'), r['kappa'], f"{r['cov_true_compD']:.3f}", f"{r['se_ratio_compD']:.2f}", f"{r['cov_true_compC']:.3f}",
                  f"{100 * r['bias_compC']:.2f}", f"{r['cov_true_gcD']:.3f}", f"{r['cov_true_gcC']:.3f}", r['reps']])
-table('\\textbf{Coverage of 95\\% group-bootstrap intervals for the feasible AME.} 200 replications $\\times$ 299 resamples, zero failed resamples, published calibration, aligned simulator. SE ratio: mean bootstrap SE over the Monte Carlo SD. '
+table('\\textbf{Coverage of 95\\% group-bootstrap intervals for the feasible AME.} 200 replications $\\times$ 299 resamples, zero failed resamples, baseline calibration, aligned simulator. SE ratio: mean bootstrap SE over the Monte Carlo SD. '
       'The cooperator composition estimator is biased upward by 1.0--1.6 pp relative to the feasible AME, which lowers coverage for that target.',
       'tab:coverage', 'lrrrrrrrr', 'Design & $\\kappa$ & Cov. comp. D & SE ratio D & Cov. comp. C & Bias C (pp) & Cov. gain C$|$D & Cov. gain C$|$C & Reps', rows, fullwidth=True)
 
@@ -222,7 +222,7 @@ m3 = lambda v: f'{v:.3f}'.replace('-', '$-$')
 rows = []
 for _, r in CK.sort_values(['subset', 'nq', 'start']).iterrows():
     rows.append([r.subset, int(r.nq), int(r.start), m3(r.kappa), m3(r.b_int), m3(r.b_s), m3(r.b_n), m3(r.b_r), m3(np.exp(r.log_sigma)), f"{r.nll:.2f}"])
-table('\\textbf{Random-intercept maximum-likelihood fits of the behavioural model to human play.} Start 0 is the published parameter vector; starts 1--3 are random perturbations. '
+table('\\textbf{Random-intercept maximum-likelihood fits of the behavioural model to human play.} Start 0 is the baseline parameter vector; starts 1--3 are random perturbations. '
       f"Pooled 64-node estimate $\\hat\\kappa = {SH['pooled']['point']['kappa']:.3f}$, group-bootstrap 95\\% CI [{SH['pooled']['ci'][0]:.3f}, {SH['pooled']['ci'][1]:.3f}] ({SH['pooled']['n_conv']} of {SH['pooled']['B']} resamples converged); "
       f"primary design [{SH['primary']['ci'][0]:.3f}, {SH['primary']['ci'][1]:.3f}] (two of 999 primary resamples gave boundary fits with $\\kappa > 1.5$ and near-zero neighbourhood coefficients; they are retained). The primary-design likelihood has two local optima; starts 1 and 3 reach the lower negative log-likelihood.",
       'tab:mle', 'lrrrrrrrrr', 'Sample & Nodes & Start & $\\kappa$ & $\\beta_0$ & $\\beta_k$ & $\\beta_n$ & $\\beta_r$ & $\\sigma_\\theta$ & $-\\log L$', rows, fullwidth=True)
@@ -269,7 +269,7 @@ for k in (0.55, 1.0):
     for s in ['exclusion', 'probation'] + [f'switch_{i}' for i in range(15)]:
         r = gk.loc[s]
         rows.append([f'{k:.2f}' if s == 'exclusion' else '', s.replace('_', ' '), f"{r.final:.3f}", f"{r.capital:.2f}", f"{r.isolated:.3f}", f"{r.cd_ties:.1f}"])
-table('\\textbf{Exploratory planners (published calibration).} Probation conciliates C--D ties for defectors with at most one cumulative defection; switch-$s$ conciliates all C--D pairs up to round $s$ and applies the exclusion rule afterwards. '
+table('\\textbf{Exploratory planners (baseline calibration).} Probation conciliates C--D ties for defectors with at most one cumulative defection; switch-$s$ conciliates all C--D pairs up to round $s$ and applies the exclusion rule afterwards. '
       'These exploratory planners are reported for sensitivity comparison; differences among switch rounds 1--8 are within about two Monte Carlo SEs.',
       'tab:switch', 'llrrrr', '$\\kappa$ & Planner & Final & Capital & Isolated & C--D ties', rows, size='\\footnotesize', fullwidth=True)
 
