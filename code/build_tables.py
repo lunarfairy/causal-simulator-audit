@@ -91,7 +91,7 @@ for b in ea['by_type']:
     rows.append(['Encouragement', f"{TYP[b['s']]} pairs, {'tie present (deletion)' if b['st'] else 'no tie (addition)'}",
                  f"{b['observed']:,.0f}", f"table {b['table']:,.0f}", f"{b['pairs']:,} pair-rounds", ''])
 table('\\textbf{Assignment law.} Random recommendations are consistent with independent Bernoulli draws at a common rate (estimated 0.307 per pair-round) rather than a fixed number per round. '
-      'Encouragement recommendations deviate from the published stochastic table mainly in mixed C--D cells, but are homogeneous across groups within cells, which supports using empirical cell propensities.',
+      'Encouragement recommendations deviate from the documented encouragement table mainly in mixed C--D cells, but are homogeneous across groups within cells, which supports using empirical cell propensities.',
       'tab:assign', 'llrlll', 'Condition & Quantity & Observed & Variance / reference & Support & Test', rows)
 
 # S3 balance
@@ -102,7 +102,7 @@ for cond, nm in (('Random rec.', 'Random rec.'), ('Encourag. planner', 'Encourag
     rows.append([nm, f"{be['n_pairs']:,}", f"{be['wald']:.2f}", pv(be['p']), f"{bp['early']['p']:.3f}", f"{bp['late']['p']:.3f}",
                  f"{bt['wald']:.2f}" if bt else '--', pv(bt['p']) if bt else '--'])
 table('\\textbf{Balance of recommendation residuals.} Cluster-robust Wald tests (4 df) that recommendation residuals are unrelated to the two endpoints\' degrees, lagged cooperation and capital, '
-      "with residuals formed from empirical group-pooled round-by-cell propensities (``empirical'') or from the published encouragement table (``table''). Early = rounds 2--7, late = rounds 8--14.",
+      "with residuals formed from empirical group-pooled round-by-cell propensities (``empirical'') or from the tabulated encouragement recommendation rates (``table''). Early = rounds 2--7, late = rounds 8--14.",
       'tab:balance', 'lrrrrrrr', 'Condition & Pair-rounds & Wald (empirical) & $P$ & $P$ early & $P$ late & Wald (table) & $P$ (table)', rows, fullwidth=True)
 
 # S4 estimators
@@ -134,13 +134,13 @@ for lab, nm in (('rand_enc', 'Primary'), ('random', 'Random rec.'), ('design3', 
     rows.append(['', 'average composition, last D', ci(r, 'comp|D'), '', '', ''])
     rows.append(['', 'average composition, last C', ci(r, 'comp|C'), '', '', ''])
 table('\\textbf{Unrestricted model with separate gains and losses of C and D partners.} The model is just identified (eight endogenous variables, eight instruments), so no overidentification test is available. '
-      "Subset Anderson--Rubin (AR) 95\\% sets invert the centered cluster-robust AR quadratic form minimized over the remaining seven endogenous coefficients against $\\chi^2_1$, over the grid $[-0.30, 0.30]$ (step 0.001). Only ``lose C, last C'' is weakly identified.",
+      "Subset Anderson--Rubin (AR) 95\\% sets invert the centred cluster-robust AR quadratic form minimized over the remaining seven endogenous coefficients against $\\chi^2_1$, over the grid $[-0.30, 0.30]$ (step 0.001). Only ``lose C, last C'' is weakly identified.",
       'tab:unrestricted', 'lllrrl', 'Design & Coefficient & 2SLS (pp) [bootstrap 95\\% CI] & $F$ & SW $F$ & Subset AR 95\\% set (pp)', rows, fullwidth=True)
 
 # S6 robustness and heterogeneity
 rows = []
 LBL = {'drop_capital_binding': 'drop capital-constrained decisions', 'drop_dropout_exposed': 'drop transitions exposed to a dropout',
-       'table_propensities': 'published table propensities (encouragement)', 'add_neutral_planner': 'add neutral planner',
+       'table_propensities': 'tabulated encouragement propensities', 'add_neutral_planner': 'add neutral planner',
        'drop_first_transition': 'drop first transition', 'early_t0_6': 'rounds 1--7', 'late_t7_13': 'rounds 8--14',
        'a0_coop': 'cooperated in round 1', 'a0_defect': 'defected in round 1', 'deg_le_median': 'degree $\\le$ median',
        'deg_gt_median': 'degree $>$ median', 'D_streak': 'repeat defectors (D in $t-1$ and $t$)', 'D_fresh': 'fresh defectors (C in $t-1$, D in $t$)'}

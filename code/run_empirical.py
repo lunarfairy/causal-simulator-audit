@@ -223,8 +223,8 @@ def summarize(df, est, B, instr='pooled', endog='restricted', seed=0, label=''):
 
 
 def subset_ar(df, target='GC|D', grid=np.linspace(-0.30, 0.30, 601), endog='full', instr='pooled'):
-    """Centered cluster-robust subset Anderson-Rubin (CUE-AR) confidence set for one coefficient
-    of the just-identified unrestricted model: for each b0 the centered CR1 cluster-robust AR
+    """Centred cluster-robust subset Anderson-Rubin (CUE-AR) confidence set for one coefficient
+    of the just-identified unrestricted model: for each b0 the centred CR1 cluster-robust AR
     quadratic form is minimized over the remaining k - 1 endogenous coefficients using BFGS with
     exact analytic gradients (initialized from two-step GMM, 2SLS, homoskedastic LIML and
     unrestricted 2SLS) and compared with chi2(l - k + 1). Robust to weak identification and
